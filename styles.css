@@ -16,6 +16,8 @@
     --panel: rgba(255, 255, 255, 0.94);
     --panel-flat: #f9fafb;
     --field-bg: #f8fafc;
+    --field-readonly-bg: #e5e7eb;
+    --brand-bg-soft: #dbeafe;
     --danger: #dc2626;
     --danger-bg: #fef2f2;
 
@@ -97,14 +99,6 @@ h1, h2, h3 {
     color: var(--danger);
 }
 
-input:read-only {
-    background-color: #e5e7eb;
-    color: var(--muted);
-    cursor: default;
-    border: 1px solid var(--line);
-    padding: var(--space-2);
-    border-radius: var(--radius-sm);
-}
 input[type="email"], input[type="password"], input[type="text"],
 input[type="time"], input[type="date"], select {
     width: 100%;
@@ -115,6 +109,39 @@ input[type="time"], input[type="date"], select {
     color: var(--ink);
     outline: none;
     font: inherit;
+}
+/* Dopo la regola generica sopra (stessa specificità "input"+selettore): qui
+ * vince per ordine nel file. Bug reale corretto: prima stava PRIMA, quindi
+ * su un campo readonly di tipo time/date lo sfondo chiaro/scuro di
+ * --field-bg sovrascriveva questo — invisibile in dark mode perché
+ * --field-bg scuro + testo non sempre ereditato dai controlli nativi
+ * time/date su iOS Safari (vedi regola ::-webkit-datetime-edit sotto). */
+input:read-only {
+    background-color: var(--field-readonly-bg);
+    color: var(--muted);
+    cursor: default;
+    border: 1px solid var(--line);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+}
+/* iOS Safari: i segmenti del controllo nativo time/date (shadow DOM interno)
+ * non ereditano sempre "color" dal campo — forzato esplicitamente, altrimenti
+ * in dark mode il testo resta nel colore di sistema (spesso nero) su sfondo
+ * scuro, illeggibile. */
+input[type="time"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+input[type="time"]::-webkit-datetime-edit-hour-field,
+input[type="time"]::-webkit-datetime-edit-minute-field,
+input[type="time"]::-webkit-datetime-edit-second-field,
+input[type="time"]::-webkit-datetime-edit-text,
+input[type="date"]::-webkit-datetime-edit,
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-year-field,
+input[type="date"]::-webkit-datetime-edit-text {
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
 }
 input:focus, select:focus {
     border-color: #93c5fd;
@@ -222,6 +249,11 @@ button:focus-visible {
 .break-section { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem; }
 .break-row { display: flex; flex-direction: column; gap: 5px; }
 .break-row label { font-weight: 700; }
+.break-row .field-highlight {
+    background-color: var(--brand-bg-soft);
+    color: var(--ink);
+    font-weight: 700;
+}
 
 .punch-buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 1.5rem; }
 .punch-buttons button { flex: 1; padding: 12px; }
@@ -358,6 +390,8 @@ button:focus-visible {
         --panel: rgba(15, 23, 42, 0.88);
         --panel-flat: rgba(30, 41, 59, 0.55);
         --field-bg: #0f172a;
+        --field-readonly-bg: #1e293b;
+        --brand-bg-soft: rgba(59, 130, 246, 0.22);
         --danger: #f87171;
         --danger-bg: rgba(153, 27, 27, 0.25);
         --shadow-card: 0 24px 70px rgba(0, 0, 0, 0.55);
